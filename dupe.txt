@@ -1,0 +1,68 @@
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+-- 1. Tạo GUI Loading
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "LoadingScreen"
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+
+local Background = Instance.new("Frame", ScreenGui)
+Background.Size = UDim2.new(1, 0, 1, 0)
+Background.BackgroundColor3 = Color3.fromRGB(20, 20, 30) -- Màu nền tối (xanh đậm)
+
+-- 2. Tên QUYNH ANH JAVA
+local NameLabel = Instance.new("TextLabel", Background)
+NameLabel.Size = UDim2.new(0, 500, 0, 100)
+NameLabel.Position = UDim2.new(0.5, -250, 0.4, -50)
+NameLabel.Text = "QUYNH ANH JAVA"
+NameLabel.Font = Enum.Font.GothamBold
+NameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+NameLabel.TextScaled = true
+NameLabel.BackgroundTransparency = 1
+
+-- 3. Thanh Loading
+local BarContainer = Instance.new("Frame", Background)
+BarContainer.Size = UDim2.new(0, 400, 0, 20)
+BarContainer.Position = UDim2.new(0.5, -200, 0.6, 0)
+BarContainer.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+
+local Progress = Instance.new("Frame", BarContainer)
+Progress.Size = UDim2.new(0, 0, 1, 0)
+Progress.BackgroundColor3 = Color3.fromRGB(100, 200, 255)
+
+-- 4. Hiệu ứng Tuyết rơi
+local function createSnow()
+    local snow = Instance.new("Frame", Background)
+    local size = math.random(5, 10)
+    snow.Size = UDim2.new(0, size, 0, size)
+    snow.Position = UDim2.new(math.random(), 0, -0.05, 0)
+    snow.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    snow.BorderSizePixel = 0
+    
+    local speed = math.random(2, 5)
+    TweenService:Create(snow, TweenInfo.new(speed), {Position = UDim2.new(snow.Position.X.Scale, 0, 1.1, 0)}):Play()
+    
+    game.Debris:AddItem(snow, speed)
+end
+
+task.spawn(function()
+    while true do
+        createSnow()
+        task.wait(0.2)
+    end
+end)
+
+-- 5. Logic Loading từ 1% đến 95%
+task.spawn(function()
+    local goal = 0.95
+    local duration = 5 -- Thời gian loading (5 giây)
+    local info = TweenInfo.new(duration, Enum.EasingStyle.Linear)
+    local tween = TweenService:Create(Progress, info, {Size = UDim2.new(goal, 0, 1, 0)})
+    
+    tween:Play()
+    tween.Completed:Wait()
+    
+    -- Sau khi đến 95% thì giữ nguyên không làm gì nữa
+    print("Loading đã dừng tại 95%")
+end)
